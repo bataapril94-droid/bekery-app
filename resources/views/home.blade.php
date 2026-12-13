@@ -63,7 +63,7 @@
                     <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Freshly decorated celebration cake with smooth frosting" fetchpriority="high" decoding="async" class="aspect-[4/3] w-full rounded-[1.5rem] object-cover">
                     <div class="flex items-center justify-between gap-4 px-2 py-4 sm:px-3">
                         <div>
-                            <p class="font-serif text-xl font-semibold">Strawberry cheesecake</p>
+                            <p class="font-serif text-xl font-semibold">Chocolate drip cake</p>
                             <p class="mt-1 text-sm text-stone-500">A celebration favorite</p>
                         </div>
                         <span class="rounded-full bg-[#f7eee7] px-3 py-1.5 text-xs font-semibold text-[#743f2b]">Made to order</span>
