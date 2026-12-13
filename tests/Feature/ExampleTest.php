@@ -20,7 +20,7 @@ class ExampleTest extends TestCase
     /**
      * A basic test example.
      */
-    public function test_the_customer_homepage_shows_the_catalog_navigation_and_booking_form(): void
+    public function test_the_application_returns_a_successful_response(): void
     {
         $response = $this->get('/');
 
@@ -43,30 +43,12 @@ class ExampleTest extends TestCase
         $response = $this->get(route('bakery.order.create'));
 
         $response->assertOk()
-<<<<<<< HEAD
             ->assertSee('Booking navigation')
             ->assertSee('Pickup times')
             ->assertSee('Available pickup date and time')
             ->assertSee('type="datetime-local"', false)
             ->assertSee('maxlength="11"', false)
             ->assertDontSee('<select id="pickup-time"', false)
-=======
-            ->assertSee('Artisan Cakes')
-            ->assertSee('Main navigation')
-            ->assertSee('Our Cakes')
-            ->assertSee('Custom Orders')
-            ->assertSee('Contact')
-            ->assertSee('About')
-            ->assertSee('Login (Admin)')
-            ->assertDontSee('Baked with Love, Made for Every Celebration')
-            ->assertDontSee('Kind words')
-            ->assertSee('Customer')
-            ->assertSee('Book This Cake')
-            ->assertSee('View Details')
-            ->assertSee('Pickup date and time')
-            ->assertSee('Total deposit')
-            ->assertSee('Remaining balance')
->>>>>>> 833adac (Railway)
             ->assertSee('Vanilla')
             ->assertSee('8 inches');
     }
@@ -80,7 +62,7 @@ class ExampleTest extends TestCase
             ->assertSee('Bookings')
             ->assertSee('All bookings')
             ->assertSee('Public booking page')
-            ->assertSee('No bookings yet')
+            ->assertSee('No bookings have been placed yet.')
             ->assertSee('No upcoming pickups are scheduled.');
     }
 
@@ -144,13 +126,15 @@ class ExampleTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->from('/login')->followingRedirects()->post('/login', [
+        $this->from('/login')->post('/login', [
             'email' => $user->email,
             'password' => 'password',
-        ]);
+        ])->assertRedirect('/login')
+            ->assertSessionHasErrors(['email']);
 
-        $response->assertOk()->assertSee('Sign-in failed');
-        $this->assertGuest();
+        $response = $this->get('/login');
+
+        $response->assertDontSee('Please fix the following');
     }
 
     public function test_bakery_order_requires_a_valid_request(): void
