@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\CakeProductResource;
 use App\Http\Requests\SaveCakeProductRequest;
 use App\Models\CakeProduct;
 use Illuminate\Contracts\View\View;
@@ -12,7 +13,14 @@ class CakeProductController extends Controller
 {
     public function show(CakeProduct $cakeProduct): View
     {
-        return view('cakes.show', ['cake' => $cakeProduct]);
+        return view('react.page', [
+            'page' => 'cake',
+            'title' => $cakeProduct->cake_flavor.' | Artisan Bakery',
+            'description' => $cakeProduct->description(),
+            'props' => [
+                'cake' => CakeProductResource::make($cakeProduct)->resolve(),
+            ],
+        ]);
     }
 
     public function index(): View

@@ -13,14 +13,19 @@ Customers can submit bookings without creating an account. The catalog and booki
 
 Administrators can manage cakes at `/admin/cakes`, update order status and review bookings at `/dashboard`, and manually verify reported payments. The site does not process online payments; deposits remain pending until an administrator confirms receipt.
 
+The customer homepage, cake details, and booking flow are built in React and TypeScript (`.tsx`) with shadcn/ui-style components. Laravel continues to provide page data, authentication, and booking validation; login and admin pages remain Blade views.
+
 ## Local setup
 
 Configure `.env` to connect to a MySQL-compatible server (`DB_CONNECTION=mysql`, host, port, database, username, and password). Create the configured database on that server, then run:
 
 ```bash
+composer install
 php artisan config:clear
 php artisan migrate
 php artisan db:seed --class="Database\Seeders\CakeProductSeeder"
+npm ci
+npm run build
 ```
 
 To configure the admin, set `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in `.env`, then run:
@@ -77,7 +82,7 @@ Railway builds this project with the included Dockerfile. It uses PHP 8.4, insta
    php artisan db:seed --force
    ```
 
-The Railway container filesystem is ephemeral. The current cake illustrations are served from `public/images` and are included in each image; do not store future customer uploads on the container disk. Use persistent object storage if uploads are added.
+The cake photos are hosted on Unsplash. The Railway container filesystem is ephemeral; do not store future customer uploads on the container disk. Use persistent object storage if uploads are added.
 
 ## Deploying on Railway
 

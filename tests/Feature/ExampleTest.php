@@ -22,35 +22,58 @@ class ExampleTest extends TestCase
      */
     public function test_the_application_returns_a_successful_response(): void
     {
+        $this->withoutVite();
+        CakeProduct::create([
+            'cake_flavor' => 'Chocolate Drip Cake',
+            'cake_size' => '8 inches',
+            'base_price' => 1000,
+        ]);
+
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('Artisan Bakery')
-            ->assertSee('A little more')
-            ->assertSee('Start your order')
-            ->assertSee('Admin login')
-            ->assertSee('Find your new favorite');
+            ->assertSee('data-page="home"', false)
+            ->assertSee('Artisan Bakery | Made for your sweetest moments')
+            ->assertSee('"flavor":"Chocolate Drip Cake"', false)
+            ->assertSee('"price":1000', false);
     }
 
     public function test_custom_cake_booking_form_is_available_from_the_homepage(): void
     {
-        CakeProduct::create([
+        $this->withoutVite();
+        $cake = CakeProduct::create([
             'cake_flavor' => 'Vanilla',
             'cake_size' => '8 inches',
             'base_price' => 1000,
         ]);
 
-        $response = $this->get(route('bakery.order.create'));
+        $response = $this->get(route('bakery.order.create', [
+            'cake_product_id' => $cake->getKey(),
+        ]));
 
         $response->assertOk()
-            ->assertSee('Booking navigation')
-            ->assertSee('Pickup times')
-            ->assertSee('Available pickup date and time')
-            ->assertSee('type="datetime-local"', false)
-            ->assertSee('maxlength="11"', false)
-            ->assertDontSee('<select id="pickup-time"', false)
-            ->assertSee('Vanilla')
-            ->assertSee('8 inches');
+            ->assertSee('data-page="booking"', false)
+            ->assertSee('"flavor":"Vanilla"', false)
+            ->assertSee('"size":"8 inches"', false)
+            ->assertSee('"selectedCakeId":'.$cake->getKey(), false)
+            ->assertSee('"pickupSlots":[{', false)
+            ->assertSee('id="page-props"', false);
+    }
+
+    public function test_cake_detail_page_provides_the_selected_cake_to_react(): void
+    {
+        $this->withoutVite();
+        $cake = CakeProduct::create([
+            'cake_flavor' => 'Vanilla',
+            'cake_size' => '8 inches',
+            'base_price' => 1000,
+        ]);
+
+        $this->get(route('cakes.show', $cake))
+            ->assertOk()
+            ->assertSee('data-page="cake"', false)
+            ->assertSee('"flavor":"Vanilla"', false)
+            ->assertSee('"price":1000', false);
     }
 
     public function test_the_dashboard_returns_database_backed_metrics(): void

@@ -20,6 +20,7 @@ RUN npm ci
 
 COPY --from=vendor /app/vendor ./vendor
 COPY vite.config.js ./
+COPY tsconfig.json ./
 COPY resources ./resources
 RUN npm run build
 

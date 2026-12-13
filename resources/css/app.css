@@ -2,7 +2,7 @@
 @import '../../vendor/livewire/flux/dist/flux.css';
 
 @source '../views/**/*.blade.php';
-@source '../js/**/*.js';
+@source '../js/**/*.{js,ts,tsx}';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 

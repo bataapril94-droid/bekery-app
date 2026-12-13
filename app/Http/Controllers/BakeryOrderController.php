@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\CakeProductResource;
 use App\Http\Requests\UpdateBakeryOrderStatusRequest;
 use App\Http\Requests\StoreBakeryOrderRequest;
 use App\Models\BakeryOrder;
@@ -11,6 +12,7 @@ use App\Services\PickupSlotService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\ViewErrorBag;
 
 class BakeryOrderController extends Controller
 {
@@ -20,16 +22,44 @@ class BakeryOrderController extends Controller
     ) {
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
         $cakes = CakeProduct::query()
             ->orderBy('cake_flavor')
             ->orderBy('cake_size')
             ->get();
+        $requestedCakeId = filter_var($request->query('cake_product_id'), FILTER_VALIDATE_INT);
+        $errorBag = $request->session()->get('errors');
+        $oldInput = $request->session()->get('_old_input', []);
+        $oldInput = is_array($oldInput)
+            ? array_filter(
+                $oldInput,
+                static fn (mixed $value): bool => is_string($value)
+                    || is_int($value)
+                    || is_float($value)
+                    || $value === null
+            )
+            : [];
 
-        return view('bakery.order-form', [
-            'cakes' => $cakes,
-            'pickupSlots' => $this->pickupSlotService->availableSlots(),
+        return view('react.page', [
+            'page' => 'booking',
+            'title' => 'Book a Cake | Artisan Bakery',
+            'description' => 'Choose a handcrafted cake, personalize your order, and reserve an available pickup time.',
+            'props' => [
+                'cakes' => CakeProductResource::collection($cakes)->resolve(),
+                'pickupSlots' => $this->pickupSlotService->availableSlots(),
+                'selectedCakeId' => $requestedCakeId === false ? null : $requestedCakeId,
+                'oldInput' => $oldInput,
+                'errors' => $errorBag instanceof ViewErrorBag
+                    ? $errorBag->getBag('default')->getMessages()
+                    : [],
+                'success' => $request->session()->get('success'),
+                'csrfToken' => csrf_token(),
+                'auth' => [
+                    'loggedIn' => auth()->check(),
+                    'isAdmin' => (bool) auth()->user()?->is_admin,
+                ],
+            ],
         ]);
     }
 
