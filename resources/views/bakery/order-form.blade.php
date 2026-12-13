@@ -1,32 +1,12 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fbf9f5">
-    <title>The Artisan Oven | Cakes made for your moments</title>
-    @fonts
-    @if (file_exists(public_path('build/manifest.json')) || file_exists(public_path('hot')))
-        @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @endif
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Bakery Booking System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body class="minimal-site">
-    <aside class="minimal-sidebar" aria-label="Main sidebar">
-        <a href="#home" class="minimal-brand" aria-label="The Artisan Oven home">
-            <span class="minimal-mark" aria-hidden="true">A</span>
-            <span>The Artisan Oven</span>
-        </a>
-        <nav class="minimal-nav" aria-label="Main navigation">
-            <a href="#home">Home</a>
-            <a href="#about">About</a>
-            <a href="#cakes">Our Cakes</a>
-            <a href="#custom-orders">Custom Orders</a>
-            <a href="#contact">Contact</a>
-            <a href="{{ route('login') }}">Login (Admin)</a>
-        </nav>
-    </aside>
 
-<<<<<<< HEAD
 <body class="bg-stone-50 text-stone-800 antialiased">
     <div class="min-h-screen md:flex">
         <aside class="border-b border-stone-200 bg-white md:fixed md:inset-y-0 md:left-0 md:flex md:w-64 md:flex-col md:border-b-0 md:border-r">
@@ -50,23 +30,8 @@
                         <a href="{{ route('login') }}" class="text-sm font-medium text-stone-600">Admin login</a>
                     @endauth
                 </div>
-=======
-    <main>
-        <section id="home" class="minimal-hero">
-            <div class="minimal-hero-copy">
-                <h1>Artisan Cakes</h1>
-                <p>Browse our cakes or place a custom order.</p>
-                <a class="minimal-button" href="#cakes">Explore Our Cakes</a>
->>>>>>> 833adac (Railway)
             </div>
-            <img
-                class="minimal-hero-image"
-                src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=1600&q=85"
-                alt="A freshly decorated chocolate celebration cake"
-                fetchpriority="high">
-        </section>
 
-<<<<<<< HEAD
             <nav aria-label="Booking navigation" class="flex gap-2 overflow-x-auto px-3 pb-2 md:flex-col md:px-3 md:py-4">
                 <a href="{{ route('home') }}"
                    class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium text-stone-600 hover:bg-stone-50 hover:text-stone-900">
@@ -142,120 +107,38 @@
                         </span>
                     </button>
                 @endforeach
-=======
-        <section id="about" class="minimal-section minimal-about">
-            <div>
-                <h2>About</h2>
-                <p>We bake cakes to order. Choose from our catalog or add your preferences to a custom booking.</p>
->>>>>>> 833adac (Railway)
             </div>
         </section>
 
-        <section id="cakes" class="minimal-section">
-            <div class="minimal-section-heading">
-                <h2>Our cakes</h2>
-            </div>
+        <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
 
-            @if ($cakes->isNotEmpty())
-                <div class="minimal-cake-grid">
-                    @foreach ($cakes as $cake)
-                        <article class="minimal-cake">
-                            <p class="minimal-eyebrow">{{ $cake->cake_size }}</p>
-                            <h3>{{ $cake->cake_flavor }}</h3>
-                            <p class="minimal-cake-description">Baked fresh and finished by hand.</p>
-                            <p class="minimal-price">₱{{ number_format($cake->base_price, 2) }}</p>
-                            <details>
-                                <summary>View Details</summary>
-                                <p>{{ $cake->cake_flavor }} · {{ $cake->cake_size }}. Add your inscription and decorations when booking.</p>
-                            </details>
-                            <button type="button" class="minimal-button minimal-button-small" data-book-cake="{{ $cake->cake_product_id }}">Book This Cake</button>
-                        </article>
-                    @endforeach
-                </div>
-            @else
-                <p class="minimal-empty">Our cake list is being prepared. Please check back soon.</p>
-            @endif
-        </section>
+            <!-- ORDER FORM -->
+            <section class="rounded-xl border border-stone-200 bg-white p-5 md:col-span-2 md:p-6">
 
-        <section id="custom-orders" class="minimal-section minimal-booking">
-            <div class="minimal-section-heading">
-                <h2>Custom cake booking</h2>
-                <p>Share your details and choose an available pickup time.</p>
-            </div>
+                <form action="{{ route('bakery.order.store') }}" method="POST">
 
-            @if (session('success'))
-                <div role="status" class="minimal-alert minimal-success">{{ session('success') }}</div>
-            @endif
-            @if ($errors->any())
-                <div role="alert" class="minimal-alert minimal-error">
-                    <p>Please review your booking details.</p>
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+                    @csrf
 
-            <form action="{{ route('bakery.order.store') }}" method="POST" class="minimal-booking-form">
-                @csrf
-                <div class="minimal-fields">
-                    <div class="minimal-form-section">
-                        <h3>Your details</h3>
-                        <div class="minimal-field-grid">
-                            <div>
-                                <label for="customer_name">Customer name</label>
-                                <input id="customer_name" name="customer_name" type="text" value="{{ old('customer_name') }}" autocomplete="name" maxlength="255" required placeholder="Your name">
-                                @error('customer_name')<p class="field-error">{{ $message }}</p>@enderror
-                            </div>
-                            <div>
-                                <label for="contact_phone">Contact number</label>
-                                <input id="contact_phone" name="contact_phone" type="tel" value="{{ old('contact_phone') }}" autocomplete="tel" maxlength="20" required placeholder="09XX XXX XXXX">
-                                @error('contact_phone')<p class="field-error">{{ $message }}</p>@enderror
-                            </div>
+                    <!-- SUCCESS MESSAGE -->
+                    @if(session('success'))
+                        <div class="mb-5 rounded-lg border border-stone-200 bg-stone-50 p-3 text-sm text-stone-800">
+                            {{ session('success') }}
                         </div>
-                    </div>
+                    @endif
 
-                    <div class="minimal-form-section">
-                        <h3>Cake details</h3>
-                        <div class="minimal-form-stack">
-                            <div>
-                                <label for="cake">Cake and size</label>
-                                <select id="cake" name="cake_product_id" required>
-                                    <option value="">Choose a cake</option>
-                                    @foreach ($cakes as $cake)
-                                        <option value="{{ $cake->cake_product_id }}" data-price="{{ $cake->base_price }}" @selected(old('cake_product_id') == $cake->cake_product_id)>
-                                            {{ $cake->cake_flavor }} · {{ $cake->cake_size }} · ₱{{ number_format($cake->base_price, 2) }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                                @error('cake_product_id')<p class="field-error">{{ $message }}</p>@enderror
-                            </div>
-                            <div>
-                                <label for="custom_inscription">Custom inscription <span>(optional)</span></label>
-                                <input id="custom_inscription" name="custom_inscription" type="text" value="{{ old('custom_inscription') }}" maxlength="100" placeholder="e.g. Happy Birthday!">
-                                @error('custom_inscription')<p class="field-error">{{ $message }}</p>@enderror
-                            </div>
-                            <div class="minimal-field-grid">
-                                <div>
-                                    <label for="decorations">Additional decorations</label>
-                                    <select id="decorations" name="add_on_decorations">
-                                        <option value="">No decorations</option>
-                                        @foreach (['Flowers', 'Chocolate Drip', 'Fondant Design', 'Birthday Topper'] as $decoration)
-                                            <option value="{{ $decoration }}" @selected(old('add_on_decorations') === $decoration)>{{ $decoration }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="addon">Add-on price (₱)</label>
-                                    <input id="addon" name="add_on_price" type="number" value="{{ old('add_on_price', 0) }}" min="0" step="0.01" inputmode="decimal" required>
-                                    @error('add_on_price')<p class="field-error">{{ $message }}</p>@enderror
-                                </div>
-                            </div>
+                    <!-- ERROR MESSAGES -->
+                    @if($errors->any())
+                        <div class="mb-5 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+                            <strong>Please check the following:</strong>
+
+                            <ul class="ml-5 mt-2 list-disc">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
                         </div>
-                    </div>
+                    @endif
 
-<<<<<<< HEAD
                     <!-- CUSTOMER INFORMATION -->
                     <h2 class="mb-4 text-base font-semibold text-stone-900">Your details</h2>
 
@@ -551,61 +434,16 @@
 
                         Select your order.
 
-=======
-                    <div class="minimal-form-section">
-                        <h3>Pickup and deposit</h3>
-                        <div class="minimal-form-stack">
-                            <div>
-                                <label for="pickup-time">Pickup date and time</label>
-                                <select id="pickup-time" name="pickup_datetime" required @if (count($pickupSlots) === 0) disabled @endif>
-                                    <option value="">Choose an available pickup time</option>
-                                    @foreach ($pickupSlots as $slot)
-                                        <option value="{{ $slot['value'] }}" @selected(old('pickup_datetime') === $slot['value'])>{{ $slot['label'] }}</option>
-                                    @endforeach
-                                </select>
-                                @if (count($pickupSlots) === 0)
-                                    <p class="minimal-help">No pickup times are currently available.</p>
-                                @endif
-                                @error('pickup_datetime')<p class="field-error">{{ $message }}</p>@enderror
-                            </div>
-                            <div>
-                                <label for="deposit">Total deposit (₱)</label>
-                                <input id="deposit" name="total_deposit" type="number" value="{{ old('total_deposit') }}" min="0" step="0.01" inputmode="decimal" required>
-                                <p class="minimal-help">At least 50% is due as a deposit. The remainder is due at pickup.</p>
-                                @error('total_deposit')<p class="field-error">{{ $message }}</p>@enderror
-                            </div>
-                        </div>
->>>>>>> 833adac (Railway)
                     </div>
 
-                    <button type="submit" class="minimal-button">Place booking</button>
                 </div>
 
-                <aside class="minimal-summary" aria-label="Order summary">
-                    <h3>Order summary</h3>
-                    <p class="minimal-summary-row"><span>Cake</span><strong id="summaryCake">Choose a cake</strong></p>
-                    <p class="minimal-summary-row"><span>Base price</span><strong id="basePrice">₱0.00</strong></p>
-                    <p class="minimal-summary-row"><span>Add-on price</span><strong id="addonPrice">₱0.00</strong></p>
-                    <p class="minimal-summary-row minimal-summary-total"><span>Total</span><strong id="totalPrice">₱0.00</strong></p>
-                    <p class="minimal-summary-row"><span>Minimum deposit</span><strong id="minimumDeposit">₱0.00</strong></p>
-                    <p class="minimal-summary-row"><span>Your deposit</span><strong id="depositAmount">₱0.00</strong></p>
-                    <p class="minimal-summary-balance"><span>Remaining balance</span><strong id="balanceDue">₱0.00</strong></p>
-                    <p id="depositMessage" class="minimal-help" role="status">Choose a cake to see your estimate.</p>
-                </aside>
-            </form>
-        </section>
+            </aside>
 
-        <section id="contact" class="minimal-contact">
-            <div>
-                <h2>Contact</h2>
-                <p>Include your contact number with your booking so we can follow up about your order.</p>
-                <p class="minimal-hours">Pickup hours: Monday–Saturday, 9:00 AM–5:00 PM</p>
-            </div>
-            <a href="#custom-orders" class="minimal-text-link">Place a booking</a>
-        </section>
+        </div>
+
     </main>
 
-<<<<<<< HEAD
 
         </div>
     </div>
@@ -714,11 +552,5 @@
         });
         calculateTotal();
     </script>
-=======
-    <footer class="minimal-footer">
-        <a href="#home" class="minimal-brand"><span class="minimal-mark" aria-hidden="true">A</span><span>The Artisan Oven</span></a>
-        <a href="{{ route('login') }}">Admin login</a>
-    </footer>
->>>>>>> 833adac (Railway)
 </body>
 </html>
