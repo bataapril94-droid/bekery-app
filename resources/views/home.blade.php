@@ -59,8 +59,8 @@
             <div class="relative mx-auto w-full max-w-xl">
                 <div class="absolute -left-4 top-8 h-24 w-24 rounded-full bg-[#efe3d5] sm:-left-7 sm:h-32 sm:w-32"></div>
                 <div class="absolute -right-3 bottom-5 h-28 w-28 rounded-full bg-[#f2ded9] sm:-right-5 sm:h-36 sm:w-36"></div>
-                <div class="relative overflow-hidden rounded-[2rem] border border-white bg-white p-3 shadow-[0_24px_70px_-35px_rgba(74,49,34,0.35)] sm:p-4">
-                    <img src="{{ asset('images/cakes/strawberry-cheesecake.svg') }}" alt="Hand-decorated strawberry cheesecake" class="aspect-[4/3] w-full rounded-[1.5rem] object-cover">
+                <div class="relative overflow-hidden rounded-[2rem] border border-white bg-white p-3 shadow-[0_24px_70px_-35px_rgba(74,49,34,0.35)] transition duration-300 hover:-translate-y-1 sm:p-4">
+                    <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&amp;fit=crop&amp;w=1200&amp;q=85" alt="Freshly decorated celebration cake with smooth frosting" fetchpriority="high" decoding="async" class="aspect-[4/3] w-full rounded-[1.5rem] object-cover">
                     <div class="flex items-center justify-between gap-4 px-2 py-4 sm:px-3">
                         <div>
                             <p class="font-serif text-xl font-semibold">Strawberry cheesecake</p>
@@ -88,13 +88,20 @@
                     </a>
                 </div>
 
-                <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="mt-7 max-w-md">
+                    <label for="cake-search" class="mb-2 block text-sm font-medium text-stone-700">Search cakes by flavor</label>
+                    <input id="cake-search" type="search" autocomplete="off" placeholder="Try chocolate or vanilla" aria-controls="cake-grid" class="w-full rounded-xl border border-stone-300 bg-[#fbf8f3] px-4 py-3 text-sm text-stone-900 outline-none transition placeholder:text-stone-400 focus:border-[#9b684d] focus:ring-2 focus:ring-[#9b684d]/20">
+                    <p id="cake-search-results" class="mt-2 min-h-5 text-sm text-stone-500" aria-live="polite">Browse the cakes in our counter.</p>
+                </div>
+
+                <div id="cake-grid" class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
                     @forelse ($cakes as $cake)
-                        <a href="{{ route('cakes.show', $cake) }}" class="group overflow-hidden rounded-2xl border border-stone-200 bg-[#fbf8f3] transition hover:-translate-y-1 hover:shadow-lg">
-                            <img src="{{ asset($cake->imagePath()) }}" alt="{{ $cake->cake_flavor }}" class="aspect-[3/2] w-full object-cover transition duration-300 group-hover:scale-[1.02]">
+                        <a href="{{ route('cakes.show', $cake) }}" data-cake-card data-cake-name="{{ strtolower($cake->cake_flavor) }}" class="group overflow-hidden rounded-2xl border border-stone-200 bg-[#fbf8f3] transition duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#743f2b]">
+                            <img src="{{ asset($cake->imagePath()) }}" alt="{{ $cake->cake_flavor }}" loading="lazy" decoding="async" class="aspect-[3/2] w-full object-cover transition duration-300 group-hover:scale-[1.03]">
                             <div class="p-4">
                                 <h3 class="font-serif text-lg font-semibold">{{ $cake->cake_flavor }}</h3>
                                 <p class="mt-1 text-sm text-stone-500">{{ $cake->cake_size }} · ₱{{ number_format($cake->base_price, 2) }}</p>
+                                <span class="mt-4 inline-flex items-center text-sm font-semibold text-[#743f2b]">See details <span aria-hidden="true" class="ml-2 transition-transform group-hover:translate-x-1">→</span></span>
                             </div>
                         </a>
                     @empty
@@ -103,6 +110,7 @@
                         </p>
                     @endforelse
                 </div>
+                <p id="cake-search-empty" class="mt-5 hidden rounded-2xl border border-stone-200 bg-[#fbf8f3] p-5 text-sm text-stone-600">No cakes match that flavor. Try another search.</p>
             </div>
         </section>
 
@@ -124,5 +132,29 @@
             <a href="{{ route('login') }}" class="font-medium transition hover:text-[#743f2b]">Admin login</a>
         </div>
     </footer>
+
+    <script>
+        const cakeSearch = document.getElementById('cake-search');
+
+        if (cakeSearch) {
+            const cakeCards = Array.from(document.querySelectorAll('[data-cake-card]'));
+            const searchResults = document.getElementById('cake-search-results');
+            const emptyState = document.getElementById('cake-search-empty');
+
+            cakeSearch.addEventListener('input', () => {
+                const query = cakeSearch.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                cakeCards.forEach((card) => {
+                    const matches = card.dataset.cakeName.includes(query);
+                    card.hidden = !matches;
+                    visibleCount += matches ? 1 : 0;
+                });
+
+                searchResults.textContent = `${visibleCount} ${visibleCount === 1 ? 'cake' : 'cakes'} found`;
+                emptyState.classList.toggle('hidden', visibleCount !== 0);
+            });
+        }
+    </script>
 </body>
 </html>
