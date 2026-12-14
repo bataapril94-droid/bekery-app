@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { formatCurrency } from '@/lib/format-currency';
 import { cn } from '@/lib/utils';
 import type { BookingPageProps } from '@/types';
@@ -46,9 +45,9 @@ export function BookingPage({
     const [quantity, setQuantity] = useState(oldValue(oldInput, 'quantity', '1'));
     const [customInscription, setCustomInscription] = useState(oldValue(oldInput, 'custom_inscription'));
     const [decoration, setDecoration] = useState(oldValue(oldInput, 'add_on_decorations'));
-    const [addOnPrice, setAddOnPrice] = useState(oldValue(oldInput, 'add_on_price', '0'));
-    const [specialInstructions, setSpecialInstructions] = useState(oldValue(oldInput, 'special_instructions'));
-    const [pickupDateTime, setPickupDateTime] = useState(oldValue(oldInput, 'pickup_datetime'));
+    const initialPickupDateTime = oldValue(oldInput, 'pickup_datetime');
+    const [pickupDate, setPickupDate] = useState(initialPickupDateTime.slice(0, 10));
+    const [pickupDateTime, setPickupDateTime] = useState(initialPickupDateTime);
     const [deposit, setDeposit] = useState(initialDeposit);
     const [paymentMethod, setPaymentMethod] = useState(oldValue(oldInput, 'payment_method', 'Cash'));
     const [paymentReference, setPaymentReference] = useState(oldValue(oldInput, 'payment_reference'));
@@ -56,15 +55,14 @@ export function BookingPage({
 
     const selectedCake = cakes.find((cake) => cake.id === cakeId);
     const orderQuantity = Math.min(Math.max(Math.trunc(Number(quantity) || 1), 1), 20);
-    const addOnPerCake = Number(addOnPrice);
-    const safeAddOnPerCake = Number.isFinite(addOnPerCake) ? Math.max(addOnPerCake, 0) : 0;
     const baseTotal = (selectedCake?.price ?? 0) * orderQuantity;
-    const addOnTotal = safeAddOnPerCake * orderQuantity;
-    const total = Math.round((baseTotal + addOnTotal) * 100) / 100;
+    const total = Math.round(baseTotal * 100) / 100;
     const minimumDeposit = Math.ceil(Math.round(total * 100) / 2) / 100;
     const depositAmount = Math.max(Number(deposit) || 0, 0);
     const balanceDue = Math.max(total - depositAmount, 0);
     const allErrors = Object.values(errors).flat();
+    const availableDates = [...new Set(pickupSlots.map((slot) => slot.value.slice(0, 10)))];
+    const availableTimes = pickupSlots.filter((slot) => slot.value.startsWith(`${pickupDate}T`));
 
     useEffect(() => {
         if (!depositWasEdited.current && total > 0) {
@@ -352,77 +350,63 @@ export function BookingPage({
                                             <FieldError errors={errors} name="custom_inscription" />
                                         </div>
 
-                                        <div className="grid gap-4 sm:grid-cols-2">
-                                            <div className="space-y-2">
-                                                <Label htmlFor="decorations">Decorations</Label>
-                                                <select
-                                                    id="decorations"
-                                                    name="add_on_decorations"
-                                                    value={decoration}
-                                                    onChange={(event) => setDecoration(event.target.value)}
-                                                    className="flex h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm outline-none focus-visible:border-[#9b684d] focus-visible:ring-2 focus-visible:ring-[#9b684d]/20"
-                                                    aria-invalid={Boolean(errors.add_on_decorations?.length)}
-                                                >
-                                                    <option value="">No decorations</option>
-                                                    <option value="Flowers">Flowers</option>
-                                                    <option value="Chocolate Drip">Chocolate Drip</option>
-                                                    <option value="Fondant Design">Fondant Design</option>
-                                                    <option value="Birthday Topper">Birthday Topper</option>
-                                                </select>
-                                                <FieldError errors={errors} name="add_on_decorations" />
-                                            </div>
-                                            <div className="space-y-2">
-                                                <Label htmlFor="addon">Add-on price per cake (₱)</Label>
-                                                <Input
-                                                    id="addon"
-                                                    name="add_on_price"
-                                                    type="number"
-                                                    value={addOnPrice}
-                                                    onChange={(event) => setAddOnPrice(event.target.value)}
-                                                    min={0}
-                                                    max={1000000}
-                                                    step="0.01"
-                                                    required
-                                                    aria-invalid={Boolean(errors.add_on_price?.length)}
-                                                />
-                                                <FieldError errors={errors} name="add_on_price" />
-                                            </div>
-                                        </div>
-
                                         <div className="space-y-2">
-                                            <Label htmlFor="special-instructions">Special instructions <span className="font-normal text-stone-500">(optional)</span></Label>
-                                            <Textarea
-                                                id="special-instructions"
-                                                name="special_instructions"
-                                                value={specialInstructions}
-                                                onChange={(event) => setSpecialInstructions(event.target.value)}
-                                                rows={3}
-                                                maxLength={2000}
-                                                placeholder="Share any additional details for your order"
-                                                aria-invalid={Boolean(errors.special_instructions?.length)}
-                                            />
-                                            <FieldError errors={errors} name="special_instructions" />
+                                            <Label htmlFor="decorations">Decorations</Label>
+                                            <select
+                                                id="decorations"
+                                                name="add_on_decorations"
+                                                value={decoration}
+                                                onChange={(event) => setDecoration(event.target.value)}
+                                                className="flex h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm outline-none focus-visible:border-[#9b684d] focus-visible:ring-2 focus-visible:ring-[#9b684d]/20"
+                                                aria-invalid={Boolean(errors.add_on_decorations?.length)}
+                                            >
+                                                <option value="">No decorations</option>
+                                                <option value="Flowers">Flowers</option>
+                                                <option value="Chocolate Drip">Chocolate Drip</option>
+                                                <option value="Fondant Design">Fondant Design</option>
+                                                <option value="Birthday Topper">Birthday Topper</option>
+                                            </select>
+                                            <FieldError errors={errors} name="add_on_decorations" />
                                         </div>
                                     </section>
 
                                     <section id="pickup-time" className="scroll-mt-24 space-y-4 border-t border-stone-200 pt-6">
                                         <h3 className="text-base font-semibold text-stone-900">Pickup</h3>
                                         <div className="space-y-2">
-                                            <Label htmlFor="pickup-datetime">Available pickup date and time</Label>
+                                            <input type="hidden" name="pickup_datetime" value={pickupDateTime} />
+                                            <Label htmlFor="pickup-date">Pickup date</Label>
+                                            <Input
+                                                id="pickup-date"
+                                                type="date"
+                                                value={pickupDate}
+                                                onChange={(event) => {
+                                                    setPickupDate(event.target.value);
+                                                    setPickupDateTime('');
+                                                }}
+                                                min={availableDates[0]}
+                                                max={availableDates[availableDates.length - 1]}
+                                                required
+                                                disabled={pickupSlots.length === 0}
+                                                aria-invalid={Boolean(errors.pickup_datetime?.length)}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <Label htmlFor="pickup-time-select">Available pickup time</Label>
                                             <select
-                                                id="pickup-datetime"
-                                                name="pickup_datetime"
+                                                id="pickup-time-select"
                                                 value={pickupDateTime}
                                                 onChange={(event) => setPickupDateTime(event.target.value)}
                                                 required
-                                                disabled={pickupSlots.length === 0}
+                                                disabled={!availableTimes.length}
                                                 className="flex h-11 w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 shadow-sm outline-none focus-visible:border-[#9b684d] focus-visible:ring-2 focus-visible:ring-[#9b684d]/20 disabled:cursor-not-allowed disabled:bg-stone-100"
                                                 aria-invalid={Boolean(errors.pickup_datetime?.length)}
                                             >
                                                 <option value="">
-                                                    {pickupSlots.length ? 'Choose an available pickup time' : 'No pickup times available'}
+                                                    {availableTimes.length
+                                                        ? 'Choose a pickup time'
+                                                        : 'Select a date with available times'}
                                                 </option>
-                                                {pickupSlots.map((slot) => (
+                                                {availableTimes.map((slot) => (
                                                     <option key={slot.value} value={slot.value}>{slot.label}</option>
                                                 ))}
                                             </select>
@@ -529,7 +513,6 @@ export function BookingPage({
                                     </div>
                                     <SummaryRow label="Quantity" value={String(orderQuantity)} />
                                     <SummaryRow label="Base price" value={formatCurrency(baseTotal)} />
-                                    <SummaryRow label="Add-on price" value={formatCurrency(addOnTotal)} />
                                     <div className="flex justify-between gap-3 border-t border-stone-200 pt-3 font-bold text-stone-900">
                                         <dt>Total price</dt>
                                         <dd>{formatCurrency(total)}</dd>

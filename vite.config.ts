@@ -8,7 +8,7 @@ import { fileURLToPath, URL } from 'node:url';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/main.tsx'],
+            input: ['resources/css/app.css', 'resources/js/main.tsx'],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {

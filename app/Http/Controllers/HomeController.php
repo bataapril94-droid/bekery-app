@@ -4,11 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Http\Resources\CakeProductResource;
 use App\Models\CakeProduct;
-use Illuminate\Contracts\View\View;
+use App\Support\SpaPageResponse;
+use Illuminate\Http\Response;
 
 class HomeController extends Controller
 {
-    public function index(): View
+    public function index(SpaPageResponse $spaPage): Response
     {
         $cakes = CakeProduct::query()
             ->orderBy('cake_flavor')
@@ -16,13 +17,13 @@ class HomeController extends Controller
             ->limit(8)
             ->get();
 
-        return view('react.page', [
-            'page' => 'home',
-            'title' => 'Artisan Bakery | Made for your sweetest moments',
-            'description' => "Thoughtfully handcrafted cakes for birthdays, celebrations, and all of life's sweetest moments.",
-            'props' => [
+        return $spaPage->render(
+            'home',
+            [
                 'cakes' => CakeProductResource::collection($cakes)->resolve(),
             ],
-        ]);
+            'Artisan Bakery | Made for your sweetest moments',
+            "Thoughtfully handcrafted cakes for birthdays, celebrations, and all of life's sweetest moments."
+        );
     }
 }

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Actions\Fortify\ResetUserPassword;
 use App\Models\User;
+use App\Support\SpaPageResponse;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -18,9 +19,25 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
-        Fortify::loginView(fn () => view('auth.login'));
-        Fortify::requestPasswordResetLinkView(fn () => view('auth.forgot-password'));
-        Fortify::resetPasswordView(fn () => view('auth.reset-password'));
+        Fortify::loginView(fn (Request $request) => app(SpaPageResponse::class)->render(
+            'login',
+            app(SpaPageResponse::class)->formProps($request),
+            'Admin login | Artisan Bakery'
+        ));
+        Fortify::requestPasswordResetLinkView(fn (Request $request) => app(SpaPageResponse::class)->render(
+            'forgot-password',
+            app(SpaPageResponse::class)->formProps($request),
+            'Forgot password | Artisan Bakery'
+        ));
+        Fortify::resetPasswordView(fn (Request $request) => app(SpaPageResponse::class)->render(
+            'reset-password',
+            [
+                ...app(SpaPageResponse::class)->formProps($request),
+                'resetToken' => $request->route('token'),
+                'email' => $request->query('email'),
+            ],
+            'Reset password | Artisan Bakery'
+        ));
         Fortify::authenticateUsing(function (Request $request) {
             $user = User::query()
                 ->where('email', Str::lower((string) $request->input('email')))

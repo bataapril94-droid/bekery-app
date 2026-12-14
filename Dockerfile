@@ -19,7 +19,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY --from=vendor /app/vendor ./vendor
-COPY vite.config.js ./
+COPY vite.config.ts ./
 COPY tsconfig.json ./
 COPY resources ./resources
 RUN npm run build

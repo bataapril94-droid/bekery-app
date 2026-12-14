@@ -81,12 +81,13 @@ class ExampleTest extends TestCase
         $response = $this->actingAs($this->makeAdmin())->get('/dashboard');
 
         $response->assertOk()
-            ->assertDontSee('Administration')
-            ->assertSee('Bookings')
-            ->assertSee('All bookings')
-            ->assertSee('Public booking page')
-            ->assertSee('No bookings have been placed yet.')
-            ->assertSee('No upcoming pickups are scheduled.');
+            ->assertSee('data-page="dashboard"', false)
+            ->assertSee('"totalOrders":0', false)
+            ->assertSee('"pendingOrders":0', false)
+            ->assertSee('"confirmedOrders":0', false)
+            ->assertSee('"completedOrders":0', false)
+            ->assertSee('"bookings":[]', false)
+            ->assertSee('"upcomingPickups":[]', false);
     }
 
     public function test_guests_are_redirected_to_login_from_the_dashboard(): void
@@ -96,12 +97,14 @@ class ExampleTest extends TestCase
 
     public function test_authentication_pages_render(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Admin login');
+        $this->get('/login')->assertOk()->assertSee('data-page="login"', false);
         $this->get('/register')->assertNotFound();
-        $this->get('/forgot-password')->assertOk()->assertSee('Reset your password');
+        $this->get('/forgot-password')->assertOk()->assertSee('data-page="forgot-password"', false);
         $this->get('/reset-password/test-token?email=owner%40example.com')
             ->assertOk()
-            ->assertSee('Choose a new password');
+            ->assertSee('data-page="reset-password"', false)
+            ->assertSee('"resetToken":"test-token"', false)
+            ->assertSee('"email":"owner@example.com"', false);
     }
 
     public function test_only_admins_can_access_the_dashboard(): void
@@ -113,8 +116,34 @@ class ExampleTest extends TestCase
         $this->actingAs($this->makeAdmin())
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Bookings')
-            ->assertSee('Public booking page');
+            ->assertSee('data-page="dashboard"', false);
+    }
+
+    public function test_admin_cake_catalog_and_forms_mount_react_pages(): void
+    {
+        $admin = $this->makeAdmin();
+        $cake = CakeProduct::create([
+            'cake_flavor' => 'Vanilla',
+            'cake_size' => '8 inches',
+            'base_price' => 1000,
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.cakes.index'))
+            ->assertOk()
+            ->assertSee('data-page="admin-cakes"', false)
+            ->assertSee('"bookingsCount":0', false);
+
+        $this->get(route('admin.cakes.create'))
+            ->assertOk()
+            ->assertSee('data-page="admin-cake-form"', false)
+            ->assertSee('"editing":false', false);
+
+        $this->get(route('admin.cakes.edit', $cake))
+            ->assertOk()
+            ->assertSee('data-page="admin-cake-form"', false)
+            ->assertSee('"editing":true', false)
+            ->assertSee('"flavor":"Vanilla"', false);
     }
 
     public function test_admins_can_log_in(): void
@@ -407,7 +436,8 @@ class ExampleTest extends TestCase
         $this->actingAs($this->makeAdmin())
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Test Vanilla Cake');
+            ->assertSee('"cake":"Test Vanilla Cake"', false)
+            ->assertSee('"customerName":"Test Customer"', false);
     }
 
     public function test_admin_can_update_order_statuses(): void
@@ -466,8 +496,9 @@ class ExampleTest extends TestCase
         $this->assertEquals(1500.50, $cake->base_price);
         $this->get(route('cakes.show', $cake))
             ->assertOk()
-            ->assertSee('Vanilla Cake')
-            ->assertSee('1,500.50');
+            ->assertSee('data-page="cake"', false)
+            ->assertSee('"flavor":"Vanilla Cake"', false)
+            ->assertSee('"price":1500.5', false);
 
         $this->put(route('admin.cakes.update', $cake), [
             'cake_flavor' => 'Vanilla Celebration Cake',
