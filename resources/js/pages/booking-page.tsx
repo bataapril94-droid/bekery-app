@@ -150,9 +150,14 @@ export function BookingPage({
                             </button>
                         </form>
                     ) : (
-                        <a href="/login" className="text-sm font-medium text-stone-600 hover:text-stone-900">
-                            Admin login
-                        </a>
+                        <div className="flex flex-col gap-3">
+                            <a href="/login" className="text-sm font-medium text-stone-600 hover:text-stone-900">
+                                Customer sign in
+                            </a>
+                            <a href="/admin/login" className="text-sm font-medium text-stone-600 hover:text-stone-900">
+                                Admin login
+                            </a>
+                        </div>
                     )}
                 </div>
             </aside>

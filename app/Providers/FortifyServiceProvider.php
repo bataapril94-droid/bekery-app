@@ -22,7 +22,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::loginView(fn (Request $request) => app(SpaPageResponse::class)->render(
             'login',
             app(SpaPageResponse::class)->formProps($request),
-            'Admin login | Artisan Bakery'
+            'Customer sign in | Artisan Bakery'
         ));
         Fortify::requestPasswordResetLinkView(fn (Request $request) => app(SpaPageResponse::class)->render(
             'forgot-password',
@@ -43,7 +43,7 @@ class FortifyServiceProvider extends ServiceProvider
                 ->where('email', Str::lower((string) $request->input('email')))
                 ->first();
 
-            if (! $user?->isAdmin() || ! Hash::check((string) $request->input('password'), $user->password)) {
+            if (! $user || $user->isAdmin() || ! Hash::check((string) $request->input('password'), $user->password)) {
                 return null;
             }
 

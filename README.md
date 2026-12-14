@@ -9,7 +9,7 @@
 
 ## Bakery booking system
 
-Customers can submit bookings without creating an account. The catalog and booking flow use the existing MySQL tables, and only the configured administrator can sign in at `/login`.
+Customers can create an account and sign in at `/login`; administrators use the separate `/admin/login` page. Customer accounts cannot access the administrator dashboard. The catalog and booking flow use the existing MySQL tables.
 
 Administrators can manage cakes at `/admin/cakes`, update order status and review bookings at `/dashboard`, and manually verify reported payments. The site does not process online payments; deposits remain pending until an administrator confirms receipt.
 

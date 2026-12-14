@@ -14,6 +14,21 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: "*");
+        $middleware->redirectGuestsTo(
+            fn (Request $request) => $request->is(
+                'dashboard',
+                'admin/*',
+                'bookings/*',
+                'payments/*'
+            )
+                ? route('admin.login')
+                : route('login')
+        );
+        $middleware->redirectUsersTo(
+            fn (Request $request) => $request->user()?->isAdmin()
+                ? route('dashboard')
+                : route('bakery.order.create')
+        );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
