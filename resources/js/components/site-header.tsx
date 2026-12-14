@@ -1,4 +1,4 @@
-import { ArrowRight, CakeSlice } from 'lucide-react';
+import { ArrowRight, CakeSlice, ShieldCheck } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 
 interface SiteHeaderProps {
@@ -35,8 +35,18 @@ export function SiteHeader({ showCakesLink = true }: SiteHeaderProps) {
                             Our cakes
                         </a>
                     )}
-                    <a href="/login" className="hidden text-sm font-medium text-stone-600 transition hover:text-[#743f2b] sm:inline">
-                        Admin login
+                    <a
+                        href="/dashboard"
+                        aria-label="Admin account"
+                        title="Admin account"
+                        className={buttonVariants({
+                            variant: 'outline',
+                            size: 'sm',
+                            className: 'gap-1.5 px-2.5 sm:px-3',
+                        })}
+                    >
+                        <ShieldCheck aria-hidden="true" size={16} />
+                        <span className="hidden sm:inline">Admin account</span>
                     </a>
                     <a href="/book" className={buttonVariants({ size: 'sm' })}>
                         Order a cake
