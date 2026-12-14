@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Http\Responses\RoleBasedLoginResponse;
 use App\Services\BakeryOrderService;
-use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\ServiceProvider;
+use Laravel\Fortify\Contracts\LoginResponse;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -14,6 +16,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(BakeryOrderService::class);
+        $this->app->singleton(LoginResponse::class, RoleBasedLoginResponse::class);
     }
 
     /**

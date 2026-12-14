@@ -90,9 +90,9 @@ class ExampleTest extends TestCase
             ->assertSee('"upcomingPickups":[]', false);
     }
 
-    public function test_guests_are_redirected_to_admin_login_from_the_dashboard(): void
+    public function test_guests_are_redirected_to_the_shared_login_from_the_dashboard(): void
     {
-        $this->get('/dashboard')->assertRedirect(route('admin.login'));
+        $this->get('/dashboard')->assertRedirect(route('login'));
     }
 
     public function test_authenticated_users_are_redirected_to_their_own_area_from_login(): void
@@ -109,7 +109,7 @@ class ExampleTest extends TestCase
     public function test_authentication_pages_render(): void
     {
         $this->get('/login')->assertOk()->assertSee('data-page="login"', false);
-        $this->get('/admin/login')->assertOk()->assertSee('data-page="admin-login"', false);
+        $this->get('/admin/login')->assertRedirect(route('login'));
         $this->get('/register')->assertOk()->assertSee('data-page="register"', false);
         $this->get('/forgot-password')->assertOk()->assertSee('data-page="forgot-password"', false);
         $this->get('/reset-password/test-token?email=owner%40example.com')
@@ -158,11 +158,11 @@ class ExampleTest extends TestCase
             ->assertSee('"flavor":"Vanilla"', false);
     }
 
-    public function test_admins_can_log_in(): void
+    public function test_admins_can_log_in_through_the_shared_login(): void
     {
         $admin = $this->makeAdmin();
 
-        $this->post('/admin/login', [
+        $this->post('/login', [
             'email' => $admin->email,
             'password' => 'password',
         ])->assertRedirect(route('dashboard'));
@@ -202,7 +202,7 @@ class ExampleTest extends TestCase
         $this->assertTrue(Hash::check('secure-admin-test-password', $admin->password));
     }
 
-    public function test_customer_and_admin_accounts_use_separate_login_routes(): void
+    public function test_customer_and_admin_accounts_share_login_and_redirect_by_role(): void
     {
         $customer = User::factory()->create();
         $admin = $this->makeAdmin();
@@ -214,32 +214,16 @@ class ExampleTest extends TestCase
             ->assertSessionHasErrors(['email']);
         $this->assertGuest();
 
-        $this->from('/login')->post('/login', [
-            'email' => $admin->email,
-            'password' => 'password',
-        ])->assertRedirect('/login')
-            ->assertSessionHasErrors(['email']);
-        $this->assertGuest();
-
-        $this->from('/admin/login')->post('/admin/login', [
-            'email' => $customer->email,
-            'password' => 'password',
-        ])->assertRedirect('/admin/login')
-            ->assertSessionHasErrors(['email']);
-        $this->assertGuest();
-
         $this->post('/login', [
             'email' => $customer->email,
             'password' => 'password',
         ])->assertRedirect(route('bakery.order.create'));
-
-        $this->assertAuthenticatedAs($customer);
-        $this->get('/admin/login')
-            ->assertOk()
-            ->assertSee('data-page="admin-login"', false);
         $this->assertAuthenticatedAs($customer);
 
-        $this->post('/admin/login', [
+        $this->post('/logout');
+        $this->assertGuest();
+
+        $this->post('/login', [
             'email' => $admin->email,
             'password' => 'password',
         ])->assertRedirect(route('dashboard'));
@@ -461,7 +445,7 @@ class ExampleTest extends TestCase
         $this->assertSame('GC12345-AB', $payment->payment_reference);
 
         $this->patch(route('payments.verify', $payment))
-            ->assertRedirect(route('admin.login'));
+            ->assertRedirect(route('login'));
 
         $this->actingAs($this->makeAdmin())
             ->patch(route('payments.verify', $payment))

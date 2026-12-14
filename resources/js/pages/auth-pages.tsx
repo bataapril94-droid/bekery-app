@@ -13,30 +13,19 @@ function AuthStatus({ status }: { status: string | null }) {
     return <div className="mb-5 rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800" role="status">{status}</div>;
 }
 
-function LoginForm({
-    csrfToken,
-    oldInput,
-    errors,
-    status,
-    audience,
-}: AuthPageProps & { audience: 'customer' | 'admin' }) {
-    const isAdmin = audience === 'admin';
-    const title = isAdmin ? 'Admin login' : 'Customer sign in';
-
+export function LoginPage({ csrfToken, oldInput, errors, status }: AuthPageProps) {
     return (
-        <AuthLayout title={title}>
+        <AuthLayout title="Sign in">
             <div className="mb-7 text-center">
                 <span className="mx-auto mb-4 grid size-12 place-items-center rounded-full bg-[#f2e7dc] font-serif text-xl font-semibold text-[#743f2b]">A</span>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b684d]">
-                    {isAdmin ? 'Administrator access' : 'Customer account'}
-                </p>
-                <h2 className="mt-2 font-serif text-3xl font-semibold text-stone-900">{title}</h2>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#9b684d]">Artisan Bakery account</p>
+                <h2 className="mt-2 font-serif text-3xl font-semibold text-stone-900">Sign in</h2>
                 <p className="mt-2 text-sm leading-6 text-stone-600">
-                    {isAdmin ? 'Sign in to manage bakery bookings.' : 'Sign in to continue to your bakery account.'}
+                    Sign in with your account. Administrators will go to the dashboard.
                 </p>
             </div>
             <AuthStatus status={status} />
-            <form method="post" action={isAdmin ? '/admin/login' : '/login'} className="space-y-5">
+            <form method="post" action="/login" className="space-y-5">
                 <input type="hidden" name="_token" value={csrfToken} />
                 <div>
                     <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-stone-700">Email address</label>
@@ -61,22 +50,10 @@ function LoginForm({
                 <Button type="submit" className="h-12 w-full">Sign in</Button>
             </form>
             <p className="mt-6 text-center text-sm text-stone-600">
-                {isAdmin ? (
-                    <>Customer? <a href="/login" className="font-semibold text-[#743f2b] underline underline-offset-2">Sign in here</a></>
-                ) : (
-                    <>New customer? <a href="/register" className="font-semibold text-[#743f2b] underline underline-offset-2">Create an account</a></>
-                )}
+                New customer? <a href="/register" className="font-semibold text-[#743f2b] underline underline-offset-2">Create an account</a>
             </p>
         </AuthLayout>
     );
-}
-
-export function LoginPage(props: AuthPageProps) {
-    return <LoginForm {...props} audience="customer" />;
-}
-
-export function AdminLoginPage(props: AuthPageProps) {
-    return <LoginForm {...props} audience="admin" />;
 }
 
 export function RegisterPage({ csrfToken, oldInput, errors, status }: AuthPageProps) {

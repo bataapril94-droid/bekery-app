@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\BakeryOrderController;
-use App\Http\Controllers\Auth\AdminSessionController;
 use App\Http\Controllers\Auth\CustomerRegistrationController;
 use App\Http\Controllers\CakeProductController;
 use App\Http\Controllers\DashboardController;
@@ -18,11 +17,8 @@ Route::middleware('guest')->group(function () {
         ->name('register.store');
 });
 
-Route::get('/admin/login', [AdminSessionController::class, 'create'])
+Route::redirect('/admin/login', '/login')
     ->name('admin.login');
-Route::post('/admin/login', [AdminSessionController::class, 'store'])
-    ->middleware('throttle:login')
-    ->name('admin.login.store');
 
 Route::middleware(['auth', EnsureAdmin::class])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])

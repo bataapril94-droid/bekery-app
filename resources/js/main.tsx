@@ -4,7 +4,7 @@ import { CakePage } from '@/pages/cake-page';
 import { AdminCakeFormPage } from '@/pages/admin-cake-form-page';
 import { AdminCakeListPage } from '@/pages/admin-cake-list-page';
 import { DashboardPage } from '@/pages/dashboard-page';
-import { AdminLoginPage, ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from '@/pages/auth-pages';
+import { ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage } from '@/pages/auth-pages';
 import { HomePage } from '@/pages/home-page';
 import type {
     AdminCakeFormPageProps,
@@ -40,9 +40,6 @@ switch (page) {
         break;
     case 'login':
         root.render(<LoginPage {...(pageProps as AuthPageProps)} />);
-        break;
-    case 'admin-login':
-        root.render(<AdminLoginPage {...(pageProps as AuthPageProps)} />);
         break;
     case 'register':
         root.render(<RegisterPage {...(pageProps as AuthPageProps)} />);
